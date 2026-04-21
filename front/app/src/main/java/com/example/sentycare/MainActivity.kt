@@ -6,6 +6,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.*
 import com.example.sentycare.ui.theme.SentyCareTheme
+import com.example.sentycare.ui.screens.* // Asegúrate de tener este import para las pantallas
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -13,11 +14,24 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             SentyCareTheme {
-                var currentScreen by remember { mutableStateOf("home") }
+                // 1. Cambiamos el estado inicial de "home" a "login"
+                var currentScreen by remember { mutableStateOf("login") }
                 var currentPatient by remember { mutableStateOf<Patient?>(null) }
                 var patientsList by remember { mutableStateOf(PatientRepository.patients.toList()) }
 
                 when (currentScreen) {
+                    // 2. Agregamos la ruta del Login
+                    "login" -> LoginScreen(
+                        onNavigateToRecovery = { currentScreen = "recovery" },
+                        onLoginClick = { currentScreen = "home" }
+                    )
+
+                    // 3. Agregamos la ruta de Recuperación
+                    "recovery" -> PasswordRecoveryScreen(
+                        onBackClick = { currentScreen = "login" }
+                    )
+
+                    // 4. El resto de tu flujo original se mantiene intacto
                     "home" -> HomeScreen(
                         onRegisterClick = { currentScreen = "register" },
                         onViewPatientsClick = { currentScreen = "patientsList" }
@@ -55,7 +69,7 @@ class MainActivity : ComponentActivity() {
                             onComfortClick = { currentScreen = "comfortB" },
                             onRassClick = { currentScreen = "Rass" },
                             onDolorClick = { currentScreen = "Dolor"},
-                            onHistorialClick = { currentScreen = "historial" },   // ← agregar
+                            onHistorialClick = { currentScreen = "historial" },
                             onInfoClick = { currentScreen = "info" }
                         )
                     }
